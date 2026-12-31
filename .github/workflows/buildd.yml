@@ -1,0 +1,26 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ulozenie plikow
+        run: |
+          mkdir -p src/main/java/pl/kolory/mixin src/main/resources/assets/kolory
+          mv Config.java Effect.java Kolory.java MenuScreen.java src/main/java/pl/kolory/
+          mv GameRendererMixin.java src/main/java/pl/kolory/mixin/
+          mv fabric.mod.json kolory.mixins.json src/main/resources/
+          mv icon.png src/main/resources/assets/kolory/
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.12'
+      - run: gradle build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mod
+          path: build/libs/*.jar
